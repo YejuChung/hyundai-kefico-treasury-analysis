@@ -1,0 +1,48 @@
+﻿depth,계정,concept,2023,2024,2025
+2,유동자산,ifrs-full_CurrentAssets,13259,14243,13157
+3,현금및현금성자산,ifrs-full_CashAndCashEquivalents,1750,2588,1145
+3,현금성자산으로 분류되지 않는 단기예금,ifrs-full_ShorttermDepositsNotClassifiedAsCashEquivalents,2701,2299,2058
+3,기타유동금융자산,ifrs-full_OtherCurrentFinancialAssets,0,149,147
+3,매출채권 및 기타유동채권,ifrs-full_TradeAndOtherCurrentReceivables,4269,4774,5496
+3,대여금및기타채권,entity00152455_LoanAndOtherReceivablesOfCurrentAssets,163,92,79
+3,유동재고자산,ifrs-full_Inventories,4035,3936,3935
+3,기타유동자산,ifrs-full_OtherCurrentAssets,297,370,237
+3,당기법인세자산,entity00152455_CorporateTaxAssetsOfCurrentAssets,44,35,29
+3,매각예정으로 분류된 비유동자산이나 처분자산집단,ifrs-full_NoncurrentAssetsOrDisposalGroupsClassifiedAsHeldForSale,0,0,31
+2,비유동자산,ifrs-full_NoncurrentAssets,8092,8931,10023
+3,대여금및기타채권,entity00152455_LongTermLoanAndOtherReceivablesOfNoncurrentAssets,12,13,17
+3,장기금융상품,dart_LongTermDepositsNotClassifiedAsCashEquivalents,2,0,3
+3,유형자산,ifrs-full_PropertyPlantAndEquipment,6124,6292,6466
+3,영업권 이외의 무형자산,ifrs-full_IntangibleAssetsOtherThanGoodwill,1313,1767,2242
+3,기타비유동자산,ifrs-full_OtherNoncurrentAssets,4,5,4
+3,이연법인세자산,ifrs-full_DeferredTaxAssets,350,571,907
+3,퇴직급여운용자산/퇴직연금운용자산,dart_InvestedAssetForPostemploymentBenefit,239,117,221
+3,사용권자산,entity00152455_RightOfUseAssetsOfNoncurrentAssets,48,166,162
+3,기타비유동금융자산,ifrs-full_OtherNoncurrentFinancialAssets,0,0,0
+2,자산,ifrs-full_Assets,21351,23173,23180
+2,유동부채,ifrs-full_CurrentLiabilities,7661,10282,9663
+3,매입채무 및 기타유동채무,ifrs-full_TradeAndOtherCurrentPayables,2499,2895,2399
+3,기타채무,entity00152455_OtherCurrentPayablesOfCurrentLiabilities,1142,1743,1878
+3,단기차입금,entity00152455_ShortTermBorrowingsOfCurrentLiabilities,820,3043,2693
+3,유동성 장기부채,entity00152455_FourShortTermBorrowingsOfCurrentLiabilities,844,0,0
+3,유동성사채,entity00152455_CurrentBondsOfCurrentLiabilities,1799,1799,950
+3,당기법인세부채,ifrs-full_CurrentTaxLiabilities,7,53,60
+3,유동충당부채,ifrs-full_CurrentProvisions,237,592,1457
+3,리스부채,entity00152455_CurrentLongTermLeaseLiabilitiesOfCurrentLiabilities,6,7,10
+3,기타 유동부채,ifrs-full_OtherCurrentLiabilities,306,150,217
+2,비유동부채,ifrs-full_NoncurrentLiabilities,3642,2255,3564
+3,"장기차입금(사채 포함), 총액",dart_LongTermBorrowingsGross,865,0,170
+3,사채,entity00152455_LongTermCorporateBondsOfNoncurrentLiabilities,2245,1845,2893
+3,비유동충당부채,ifrs-full_NoncurrentProvisions,327,159,162
+3,종업원급여부채,entity00152455_LongTermProvisionEmployeeSalaryOfNoncurrentLiabilities,81,93,144
+3,확정급여부채,entity00152455_DefinedBenefitLiabilityOfNoncurrentLiabilities,48,71,102
+3,이연법인세부채,ifrs-full_DeferredTaxLiabilities,31,33,34
+3,리스부채,entity00152455_LongTermLeaseLiabilitiesOfNoncurrentLiabilities,5,6,9
+3,기타 비유동 부채,ifrs-full_OtherNoncurrentLiabilities,40,48,50
+2,부채,ifrs-full_Liabilities,11302,12537,13228
+2,자본금,entity00152455_IssuedCapitalOfEquityAbstract,1667,1667,1667
+2,기타자본구성요소,entity00152455_ElementsOfOtherStockholdersEquityOfEquityAbstract,195,608,544
+2,이익잉여금,entity00152455_RetainedEarningsOfEquityAbstract,8186,8362,7741
+2,지배기업의 소유주에게 귀속되는 지분,ifrs-full_EquityAttributableToOwnersOfParent,10048,10637,9952
+2,자본,ifrs-full_Equity,10048,10637,9952
+1,자본과 부채,ifrs-full_EquityAndLiabilities,21351,23173,23180
