@@ -2,7 +2,7 @@
 - XBRL 본문 숫자는 xbrl_loader로 자동 입력(파란 글씨)
 - 주석·원문에서 옮긴 숫자는 출처(접수번호, 주석 번호)를 옆 칸에 기록(파란 글씨)
 - 지표·합계·검증은 모두 엑셀 수식(검정/초록 글씨)
-실행: python src/build_workbook.py  →  reports/현대케피코_자금현황분석_FY2025.xlsx
+실행: python src/build_workbook.py  →  reports/HyundaiKefico_Treasury_Review_FY2025.xlsx
 """
 import sys, pathlib
 import pandas as pd
@@ -16,7 +16,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).parent))
 import xbrl_loader as X
 
 ROOT = X.ROOT
-OUT = ROOT / "reports" / "현대케피코_자금현황분석_FY2025.xlsx"
+OUT = ROOT / "reports" / "HyundaiKefico_Treasury_Review_FY2025.xlsx"
 OUT.parent.mkdir(exist_ok=True)
 facts, labels = X.load()
 RPT = "DART 사업보고서(2025.12) 접수번호 20260331003855"
@@ -616,45 +616,52 @@ put(ws, r, 5, f'=IF(D{r}<0,"부족: 추가 조달 필요","유지 가능")', "f"
 # =====================================================================
 # 10. 2026Q3_업데이트
 # =====================================================================
-ws = sheet("2026Q3_업데이트", "최신 분기 업데이트 (2026-09-30)", "출처: " + Q3 + " · 연결 · 단위: 억원", [40, 14, 14, 14, 4, 50])
+q3 = X.load_period()
+E26, E25 = (None, "2026-09-30"), (None, "2025-12-31")
+YTD26, YTD25 = ("2026-01-01", "2026-09-30"), ("2025-01-01", "2025-09-30")
+QTR26, QTR25 = ("2026-07-01", "2026-09-30"), ("2025-07-01", "2025-09-30")
+def q3v(concept, per=E26): return q3[(concept, per)]
+ws = sheet("2026Q3_업데이트", "최신 분기 업데이트 (2026-09-30)", "출처: " + Q3 + " · XBRL 원본(data/raw/entity00152455_2026-09-30.*) 자동 입력 · 연결 · 단위: 억원", [40, 14, 14, 14, 4, 50])
 hdr(ws, 4, ["구분", "2025-12-31", "2026-09-30", "증감", "", "비고"]); r = 5
-q = [("자산총계", "=" + bs("ifrs-full_Assets"), 22986.45092), ("부채총계", "=" + bs("ifrs-full_Liabilities"), 12788.61824),
-     ("자본총계", "=" + bs("ifrs-full_Equity"), 10197.83268), ("현금및현금성자산", "=" + bs("ifrs-full_CashAndCashEquivalents"), 691.20721),
-     ("단기금융상품", "=" + bs("ifrs-full_ShorttermDepositsNotClassifiedAsCashEquivalents"), 1241.35075),
-     ("매출채권", "=" + bs("ifrs-full_TradeAndOtherCurrentReceivables"), 4526.51483),
-     ("단기차입금", "=" + bs("entity00152455_ShortTermBorrowingsOfCurrentLiabilities"), 2933.63416),
-     ("유동성사채", "=" + bs("entity00152455_CurrentBondsOfCurrentLiabilities"), 1598.28899),
-     ("장기차입금", "=" + bs("dart_LongTermBorrowingsGross"), 723.74000),
-     ("사채(비유동)", "=" + bs("entity00152455_LongTermCorporateBondsOfNoncurrentLiabilities"), 1298.09357),
-     ("충당부채(유동)", "=" + bs("ifrs-full_CurrentProvisions"), 1088.77184)]
+q = [("자산총계", "ifrs-full_Assets"), ("부채총계", "ifrs-full_Liabilities"), ("자본총계", "ifrs-full_Equity"),
+     ("현금및현금성자산", "ifrs-full_CashAndCashEquivalents"), ("단기금융상품", "ifrs-full_ShorttermDepositsNotClassifiedAsCashEquivalents"),
+     ("기타유동금융자산", "ifrs-full_OtherCurrentFinancialAssets"),
+     ("매출채권", "ifrs-full_TradeAndOtherCurrentReceivables"),
+     ("단기차입금", "entity00152455_ShortTermBorrowingsOfCurrentLiabilities"), ("유동성사채", "entity00152455_CurrentBondsOfCurrentLiabilities"),
+     ("유동 리스부채", "entity00152455_CurrentLongTermLeaseLiabilitiesOfCurrentLiabilities"),
+     ("장기차입금", "dart_LongTermBorrowingsGross"), ("사채(비유동)", "entity00152455_LongTermCorporateBondsOfNoncurrentLiabilities"),
+     ("충당부채(유동)", "ifrs-full_CurrentProvisions"), ("충당부채(비유동)", "ifrs-full_NoncurrentProvisions")]
 q0 = r; QR = {}
-for lab, a, b in q:
-    ws.cell(r, 1, lab).font = f_base; put(ws, r, 2, a, "link"); put(ws, r, 3, b, "in"); put(ws, r, 4, f"=C{r}-B{r}", "f")
+for lab, cpt in q:
+    ws.cell(r, 1, lab).font = f_base; put(ws, r, 2, "=" + bs(cpt), "link"); put(ws, r, 3, q3v(cpt), "in"); put(ws, r, 4, f"=C{r}-B{r}", "f")
+    if abs(q3v(cpt, E25) - (facts[(cpt, X.CONS)].get("2025-12-31") or 0)) > 0.01:
+        note(ws, r, 6, "분기보고서의 2025말 비교값과 사업보고서 값이 다름 → 확인 필요")
     QR[lab] = r; r += 1
+note(ws, QR["기타유동금융자산"], 6, "2026년 중 약 1,408억 증가 → 현금·단기예금 감소분의 상당 부분이 운용 형태 변경으로 추정")
 r += 1; sec(ws, r, "지표", 6); r += 1
-def qf(expr): return expr
-metrics = [("부채비율", "={c}%d/{c}%d" % (QR["부채총계"], QR["자본총계"]), PCT, "ChatGPT 125.4% → 원문과 일치"),
-           ("현금+단기금융상품", "={c}%d+{c}%d" % (QR["현금및현금성자산"], QR["단기금융상품"]), NUM, "기타금융자산은 분기보고서 미확인으로 제외"),
-           ("1년 내 상환 차입금 (단기차입+유동성사채)", "={c}%d+{c}%d" % (QR["단기차입금"], QR["유동성사채"]), NUM, ""),
-           ("총차입금 (리스 제외)", "={c}%d+{c}%d+{c}%d+{c}%d" % (QR["단기차입금"], QR["유동성사채"], QR["장기차입금"], QR["사채(비유동)"]), NUM, ""),
-           ("사채 합계 (유동+비유동)", "={c}%d+{c}%d" % (QR["유동성사채"], QR["사채(비유동)"]), NUM, "ChatGPT 2,900억(1년 내 1,600) → 원문과 일치")]
+L = lambda *ks: "+".join("{c}%d" % QR[k] for k in ks)
+metrics = [("부채비율", "={c}%d/{c}%d" % (QR["부채총계"], QR["자본총계"]), PCT, ""),
+           ("가용유동성 (현금+단기금융상품+기타유동금융자산)", "=" + L("현금및현금성자산", "단기금융상품", "기타유동금융자산"), NUM, "회사 사업보고서 유동성 정의와 동일"),
+           ("1년 내 상환 차입금 (단기차입+유동성사채+유동리스)", "=" + L("단기차입금", "유동성사채", "유동 리스부채"), NUM, "유동성 시트 '단기성 차입금'과 같은 정의"),
+           ("총차입금 (리스 제외)", "=" + L("단기차입금", "유동성사채", "장기차입금", "사채(비유동)"), NUM, ""),
+           ("사채 합계 (유동+비유동)", "=" + L("유동성사채", "사채(비유동)"), NUM, "")]
 m0 = r
 for lab, fml, fmt, memo in metrics:
     ws.cell(r, 1, lab).font = f_base
     put(ws, r, 2, fml.format(c="B"), "f", fmt); put(ws, r, 3, fml.format(c="C"), "f", fmt)
     put(ws, r, 4, f"=C{r}-B{r}", "f", fmt); note(ws, r, 6, memo); r += 1
-ws.cell(r, 1, "순차입금 (총차입금 - 현금 - 단기금융상품)").font = f_bold
-put(ws, r, 2, f"=B{m0+3}-B{m0+1}", "f", bold=True); put(ws, r, 3, f"=C{m0+3}-C{m0+1}", "f", bold=True); put(ws, r, 4, f"=C{r}-B{r}", "f")
-note(ws, r, 6, "ChatGPT가 제시한 1,725억은 원문 숫자로 재현되지 않음 → 사용하지 말 것"); r += 1
-ws.cell(r, 1, "유동성 여유 (현금+단기금융 - 1년 내 상환)").font = f_bold
+ws.cell(r, 1, "순차입금 (총차입금 - 가용유동성)").font = f_bold
+put(ws, r, 2, f"=B{m0+3}-B{m0+1}", "f", bold=True); put(ws, r, 3, f"=C{m0+3}-C{m0+1}", "f", bold=True); put(ws, r, 4, f"=C{r}-B{r}", "f"); r += 1
+ws.cell(r, 1, "유동성 여유 (가용유동성 - 1년 내 상환)").font = f_bold
 put(ws, r, 2, f"=B{m0+1}-B{m0+2}", "f", bold=True); put(ws, r, 3, f"=C{m0+1}-C{m0+2}", "f", bold=True); put(ws, r, 4, f"=C{r}-B{r}", "f")
 note(ws, r, 6, "유동성사채 1,598억은 2027년 3·6월 만기(12-2·13-1회)"); REF["q3gap"] = r; r += 2
-sec(ws, r, "손익 (누적 9개월)", 6); r += 1
-hdr(ws, r, ["구분", "2025.1~9", "2026.1~9", "증감률", "", "비고"]); r += 1
-for lab, a, b, memo in [("매출액", 20262.89763, 20736.46908, ""), ("영업이익", 314.26014, 797.80448, "흑자 유지, 수익성 회복세"),
-                        ("분기순이익", 252.01560, 458.58001, ""), ("3분기(7~9월) 매출액", 6906.69269, 6928.07296, "ChatGPT +0.3% → 일치"),
-                        ("3분기(7~9월) 영업이익", 124.16086, 193.12692, "ChatGPT +55.5% → 일치")]:
-    ws.cell(r, 1, lab).font = f_base; put(ws, r, 2, a, "in"); put(ws, r, 3, b, "in"); put(ws, r, 4, f"=C{r}/B{r}-1", "f", PCT); note(ws, r, 6, memo); r += 1
+sec(ws, r, "손익·현금흐름", 6); r += 1
+hdr(ws, r, ["구분", "2025", "2026", "증감률", "", "비고"]); r += 1
+for lab, cpt, a, b in [("매출액 (1~9월 누적)", "ifrs-full_Revenue", YTD25, YTD26), ("영업이익 (1~9월 누적)", "dart_OperatingIncomeLoss", YTD25, YTD26),
+                       ("당기순이익 (1~9월 누적)", "ifrs-full_ProfitLoss", YTD25, YTD26),
+                       ("영업활동현금흐름 (1~9월 누적)", "ifrs-full_CashFlowsFromUsedInOperatingActivities", YTD25, YTD26),
+                       ("3분기(7~9월) 매출액", "ifrs-full_Revenue", QTR25, QTR26), ("3분기(7~9월) 영업이익", "dart_OperatingIncomeLoss", QTR25, QTR26)]:
+    ws.cell(r, 1, lab).font = f_base; put(ws, r, 2, q3v(cpt, a), "in"); put(ws, r, 3, q3v(cpt, b), "in"); put(ws, r, 4, f"=C{r}/B{r}-1", "f", PCT); r += 1
 
 # =====================================================================
 # 11. 공시검증
@@ -702,14 +709,14 @@ ws = sheet("출처_가정", "출처와 계산 정의", "", [30, 100])
 r = 4; sec(ws, r, "출처", 2); r += 1
 for a, b in [("XBRL 원본", "DART 제출 현대케피코 2025 사업연도 XBRL 패키지 (entity00152455_2025-12-31.*) → 재무상태표·손익·현금흐름 본문 숫자"),
              ("사업보고서", RPT + " · III-2 연결재무제표, III-3 연결주석(16 충당부채, 23 판관비, 30 약정, 32 현금흐름, 34 재무위험관리), III-5 별도주석 28(지급보증), IV-4 유동성 및 자금조달"),
-             ("분기보고서", Q3 + " · 연결 재무상태표, 연결 포괄손익계산서"),
+             ("분기보고서", Q3 + " · XBRL 원본(연결 재무상태표·포괄손익계산서·현금흐름표) 자동 입력"),
              ("기타 공시", "타인을위한채무보증결정 (2025.07.21, 2026.02.26, 2026.06.19)")]:
     ws.cell(r, 1, a).font = f_bold; ws.cell(r, 2, b).font = f_base; r += 1
 r += 1; sec(ws, r, "계산 정의", 2); r += 1
 for a, b in [("가용유동성", "현금및현금성자산 + 단기금융상품 + 기타유동금융자산 (회사 사업보고서 '유동성' 정의와 동일)"),
              ("단기성 차입금", "단기차입금 + 유동성장기부채 + 유동성사채 + 유동 리스부채"),
              ("총차입금", "단기성 차입금 + 장기차입금 + 사채 + 비유동 리스부채 (요약 시트 비중은 주석 상환계획 기준, 리스 제외)"),
-             ("순차입금", "총차입금 - 가용유동성 (2026Q3는 기타금융자산 미확인으로 현금+단기금융상품만 차감)"),
+             ("순차입금", "총차입금(리스 제외) - 가용유동성"),
              ("회전일수", "기말잔액 기준. DSO = 매출채권/매출×365, DIO = 재고/매출원가×365, DPO = 매입채무/매출원가×365"),
              ("잉여현금흐름", "영업활동현금흐름 + 유형자산 취득 + 무형자산 취득 (취득은 음수)"),
              ("이자보상배율", "영업이익 / 현금흐름표상 이자 지급액"),
@@ -741,7 +748,7 @@ for lab, ref, fmt, rule, memo in kp:
     elif rule == "lt1": put(ws, r, 5, f'=IF(D{r}<1,"주의","양호")', "f", "@")
     note(ws, r, 7, memo); r += 1
 r += 1; sec(ws, r, "핵심 이슈와 자금관리 시사점", 7); r += 1
-issues = [("1. 유동성 축소", "가용유동성 3,349억 < 1년 내 상환 차입금 3,653억. 2026년 9월 말에는 현금+단기금융 1,933억 vs 1년 내 상환 4,532억으로 격차 확대"),
+issues = [("1. 유동성 축소", "가용유동성 3,349억 < 1년 내 상환 차입금 3,653억. 2026년 9월 말에는 가용유동성 3,488억 vs 1년 내 상환 4,539억으로 격차 확대(-1,052억)"),
           ("2. 품질비용의 현금화", "판매보증비 438억 → 1,284억. 제품보증충당부채 1,528억이 향후 보증수리 현금 유출로 이어짐 (2026년 9개월간 약 380억 감소)"),
           ("3. 만기 장기화 조달", "2025년 6월 사채 2,000억(2.91~3.05%) 발행으로 만기 사채 1,800억 차환·만기 연장. 다만 2026~2027년 사채 만기 2,550억 대기"),
           ("4. 해외법인 차입 의존", "단기차입금의 약 51%가 베트남 현지은행 차입. 본사 보증 USD 213,000천(베트남·멕시코) + CNH·INR·JPY 보증"),
