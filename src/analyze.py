@@ -184,7 +184,7 @@ for i, (lab, val, kind) in enumerate(steps):
         ax.bar(i, abs(val), .6, bottom=bottom, color=S1 if val >= 0 else S2)
         ax.text(i, bottom + abs(val) + 50, f"{val:+,.0f}", ha="center", fontsize=9); run += val
 ax.set_xticks(range(len(steps)), [s[0] for s in steps], fontsize=9); ax.set_ylim(0, 3200); ax.set_ylabel("억원")
-ax.set_title("2025년 현금 증감: 투자가 영업현금을 크게 넘어섰다", loc="left", fontsize=13, fontweight="bold")
+ax.set_title("2025년 현금 증감 내역", loc="left", fontsize=13, fontweight="bold")
 save(fig, "06_cash_bridge_2025.png")
 
 # (g) 차입금 만기 사다리 (사업보고서 상환계획)
