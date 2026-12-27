@@ -47,7 +47,7 @@
 
 ---
 
-## 3. 유동성: 1년 내 상환액이 가용유동성을 소폭 웃돌았다
+## 3. 유동성: 1년 내 갚을 차입금이 가용유동성보다 많아졌다
 
 ![유동성 비율](charts/01_liquidity_ratios.png)
 ![가용유동성 vs 단기성 차입금](charts/02_liquidity_vs_short_debt.png)
